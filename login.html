@@ -246,17 +246,17 @@
 
                     const docSnap = await getDoc(docRef);
                     if (docSnap.exists()) {
-                        localStorage.setItem('rol_usuario', docSnap.data().rol || 'socio');
+                        localStorage.setItem('rol_usuario', docSnap.data().rol || 'publico');
                     } else {
                         esNuevoUsuario = true;
                         // Primer login social (Google, Microsoft, etc.) — crear perfil en Firestore
                         await setDoc(docRef, {
                             nombre: user.displayName || (user.email ? user.email.split('@')[0] : 'Usuario'),
                             email: user.email || '',
-                            rol: 'socio',
+                            rol: 'publico',
                             fechaRegistro: new Date().toISOString()
                         }, { merge: true });
-                        localStorage.setItem('rol_usuario', 'socio');
+                        localStorage.setItem('rol_usuario', 'publico');
                     }
                 } catch (error) {
                     console.error("Error al obtener rol:", error);
@@ -320,7 +320,7 @@
                         await setDoc(docRef, { 
                             nombre: nombre, 
                             email: email,
-                            rol: 'socio',
+                            rol: 'publico',
                             fechaRegistro: new Date().toISOString()
                         }, { merge: true });
 

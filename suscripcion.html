@@ -403,6 +403,9 @@
             box.classList.remove('modal-animate');
             void box.offsetWidth;
             box.classList.add('modal-animate');
+
+            // Si ya hay sesión iniciada, saltear el registro (definido en el módulo de Firebase)
+            if (window.continuarConSesion) window.continuarConSesion();
         }
 
         function buildMpLink(base, uid) {
@@ -541,7 +544,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider, FacebookAuthProvider, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider, FacebookAuthProvider, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         let firebaseConfig;
@@ -601,7 +604,7 @@
 
             if (snap.exists()) {
                 localStorage.setItem('rol_usuario', snap.data().rol || 'publico');
-                return { esNuevo: false };
+                return { esNuevo: false, uid: user.uid, rol: snap.data().rol || 'publico' };
             }
 
             const rol = planActual === 'publico' ? 'publico' : `${planActual}_pendiente`;
@@ -616,9 +619,12 @@
         }
 
         async function manejarRegistro(userCredential, nombre) {
-            const { esNuevo, uid } = await guardarPerfil(userCredential.user, nombre);
+            const { esNuevo, uid, rol } = await guardarPerfil(userCredential.user, nombre);
 
-            if (!esNuevo) {
+            // Una cuenta existente sin membresía activa (publico, *_pendiente, *_cancelado)
+            // puede pagar. El rol no se toca acá: lo cambia el webhook al confirmarse el pago.
+            const yaEsSocio = ['socio', 'fundador', 'socio_fundador'].includes((rol || '').toLowerCase());
+            if (!esNuevo && (planActual === 'publico' || yaEsSocio)) {
                 mostrarAlerta('¡Ya sos miembro!', 'Ya tenés una cuenta activa. Te redirigimos al club.', '#75B07E');
                 setTimeout(() => window.location.replace('index.html'), 2000);
                 return;
@@ -631,6 +637,25 @@
             }
         }
 
+        // Con sesión iniciada no se pide registrarse de nuevo: se va directo al pago
+        let registrando = false; // evita competir con el alta que está en curso
+        let continuando = false;
+        window.continuarConSesion = async function() {
+            const user = auth.currentUser;
+            const enRegistro = !document.getElementById('reg-modal').classList.contains('hidden')
+                && !document.getElementById('step-register').classList.contains('hidden');
+            if (!user || registrando || continuando || !enRegistro) return;
+            continuando = true;
+            try {
+                await manejarRegistro({ user }, user.displayName);
+            } catch (err) {
+                mostrarAlerta('Error', err.message);
+            } finally {
+                continuando = false;
+            }
+        };
+        onAuthStateChanged(auth, () => window.continuarConSesion());
+
         // Registro con email/contraseña
         document.getElementById('reg-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -641,23 +666,34 @@
 
             btn.disabled = true;
             btn.textContent = 'Creando cuenta...';
+            registrando = true;
 
             try {
-                const cred = await createUserWithEmailAndPassword(auth, email, password);
-                await updateProfile(cred.user, { displayName: nombre });
+                let cred;
+                try {
+                    cred = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(cred.user, { displayName: nombre });
+                } catch (err) {
+                    if (err.code !== 'auth/email-already-in-use') throw err;
+                    // El correo ya tiene cuenta: entrar con esa clave y seguir al pago
+                    cred = await signInWithEmailAndPassword(auth, email, password);
+                }
                 await manejarRegistro(cred, nombre);
             } catch (err) {
                 let msg = err.message;
-                if (err.code === 'auth/email-already-in-use') msg = 'Este correo ya está registrado. ¿Querés ingresar en lugar de registrarte?';
+                if (['auth/invalid-credential', 'auth/wrong-password'].includes(err.code)) msg = 'Este correo ya tiene cuenta, pero la clave no coincide. Ingresá desde «Ingresá aquí» o recuperá tu clave, y volvé a elegir el plan.';
                 if (err.code === 'auth/weak-password') msg = 'La clave debe tener al menos 6 caracteres.';
                 mostrarAlerta('Error', msg);
                 btn.disabled = false;
                 btn.textContent = PLAN_INFO[planActual]?.btnText || 'Crear mi Cuenta';
+            } finally {
+                registrando = false;
             }
         });
 
         // Registro con redes sociales
         async function manejarSocial(promesa) {
+            registrando = true;
             try {
                 const cred = await promesa;
                 await manejarRegistro(cred, cred.user.displayName);
@@ -665,6 +701,8 @@
                 if (err.code !== 'auth/popup-closed-by-user') {
                     mostrarAlerta('Error', err.message);
                 }
+            } finally {
+                registrando = false;
             }
         }
 
