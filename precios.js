@@ -7,6 +7,7 @@
 
 (function (raiz) {
     const LUDO = {
+        // Se revisa cada tres meses, con aviso previo a los socios. Próxima revisión: 1/5/2027.
         // Pesos = USD × (1 + recargo) × tipoCambio, redondeado a 100. Dólar del 31/12/2026.
         tipoCambio: 1662,
         recargo: 0.10,
@@ -19,7 +20,6 @@
         },
 
         // Cursos y consultoría, en USD. En Argentina se muestra al lado el valor en pesos.
-        // A confirmar: que el recargo se aplique también acá.
         servicios: { clase: 10, consultoriaPublico: 25, consultoriaSocio: 20, consultoriaFundador: 15 },
         textos: { descuentoSocio: '40%', consultoriaMinutos: '40' },
 
