@@ -33,6 +33,13 @@ service cloud.firestore {
           || rol.matches('.*_pendiente');
     }
 
+    // Datos de la suscripción: solo los escribe el servidor (webhooks y api/membresia.js).
+    function camposDeSuscripcion() {
+      return ['mpSubscriptionId', 'paypalSubscriptionId', 'suscripcionProveedor',
+              'suscripcionCreada', 'suscripcionesACancelar',
+              'bajaProgramada', 'accesoHasta', 'planSiguiente'];
+    }
+
     // ── Perfiles de usuario ──────────────────────────────────────────────────
     // Cada usuario solo ve y edita SU propio documento.
     match /usuarios/{uid} {
@@ -40,13 +47,16 @@ service cloud.firestore {
 
       // Crear el propio perfil, pero sin auto-asignarse un rol pago.
       allow create: if isOwner(uid)
-                    && rolPermitidoCliente(request.resource.data.rol);
+                    && rolPermitidoCliente(request.resource.data.rol)
+                    && !request.resource.data.keys().hasAny(camposDeSuscripcion());
 
       // Actualizar el propio perfil SIN cambiar el rol a uno pago:
       // o el rol queda igual, o pasa a uno permitido (publico / *_pendiente).
       allow update: if isOwner(uid)
                     && ( request.resource.data.rol == resource.data.rol
-                         || rolPermitidoCliente(request.resource.data.rol) );
+                         || rolPermitidoCliente(request.resource.data.rol) )
+                    && !request.resource.data.diff(resource.data).affectedKeys()
+                         .hasAny(camposDeSuscripcion());
 
       allow delete: if false;
     }

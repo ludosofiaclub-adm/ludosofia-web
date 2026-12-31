@@ -194,6 +194,9 @@
                 <i data-lucide="x" class="w-6 h-6"></i>
             </button>
 
+            <!-- ── PASO 0: COMPROBANDO SESIÓN ── -->
+            <p id="step-session" class="hidden text-center font-bold text-sm uppercase tracking-widest text-gray-500 py-12" role="status">Un momento...</p>
+
             <!-- ── PASO 1: REGISTRO ── -->
             <div id="step-register">
                 <div class="text-center mb-6">
@@ -260,8 +263,8 @@
                 <div id="payment-badge" class="w-16 h-16 rounded-full border-[3px] border-xul_ink mx-auto mb-3 flex items-center justify-center shadow-[4px_4px_0px_#2A2A2A] bg-xul_green">
                     <i data-lucide="check" class="w-8 h-8 text-white"></i>
                 </div>
-                <h2 class="xul-title text-3xl font-black text-xul_ink uppercase tracking-tight mb-1">¡Cuenta creada!</h2>
-                <p class="text-sm text-gray-600 font-medium mb-4">Ahora activá tu plan para acceder a todo el contenido.</p>
+                <h2 class="xul-title text-3xl font-black text-xul_ink uppercase tracking-tight mb-1">Activá tu plan</h2>
+                <p id="payment-intro" class="text-sm text-gray-600 font-medium mb-4"></p>
 
                 <div id="payment-summary" class="bg-white border-[3px] border-xul_ink p-4 mb-4 text-left shadow-[4px_4px_0px_#EBB134]">
                     <!-- dinámico -->
@@ -382,12 +385,25 @@
 
         let planActual = 'publico';
 
+        // Mientras no se sepa si hay una sesión iniciada, no se muestra el registro
+        window.sesionComprobada = false;
+        window.setTimeout(() => { window.sesionComprobada = true; mostrarPaso(); }, 8000); // por si Firebase no carga
+
+        // 'comprobando' | 'registro' | 'pago'
+        let pasoActual = 'registro';
+        function mostrarPaso(paso) {
+            pasoActual = paso || pasoActual;
+            const comprobando = pasoActual === 'registro' && !window.sesionComprobada;
+            document.getElementById('step-session').classList.toggle('hidden', !comprobando);
+            document.getElementById('step-register').classList.toggle('hidden', comprobando || pasoActual !== 'registro');
+            document.getElementById('step-payment').classList.toggle('hidden', pasoActual !== 'pago');
+        }
+
         function openModal(plan) {
             planActual = plan;
             const info = PLAN_INFO[plan];
 
-            document.getElementById('step-register').classList.remove('hidden');
-            document.getElementById('step-payment').classList.add('hidden');
+            mostrarPaso('registro');
             document.getElementById('reg-form').reset();
 
             document.getElementById('modal-title').textContent = info.titulo;
@@ -439,11 +455,16 @@
             }).render('#paypal-btn-container');
         }
 
-        function showPaymentStep(uid) {
+        const INTRO_PAGO = {
+            publico: 'Ya entraste con tu cuenta. Falta el pago para acceder a todo el contenido.',
+            socio: 'Cuando se confirme el pago de Fundador, tu plan Socio se da de baja solo: no se cobran los dos. Lo que ya pagaste de este mes no se descuenta.'
+        };
+
+        function showPaymentStep(uid, planPrevio = 'publico') {
             window._paypalUid = uid; // expuesto para renderPaypalButton → createSubscription
             const info = PLAN_INFO[planActual];
-            document.getElementById('step-register').classList.add('hidden');
-            document.getElementById('step-payment').classList.remove('hidden');
+            mostrarPaso('pago');
+            document.getElementById('payment-intro').textContent = INTRO_PAGO[planPrevio];
 
             // Badge del plan
             const badge = document.getElementById('payment-badge');
@@ -569,24 +590,13 @@
 
         // Callback global — lo llama paypal.Buttons onApprove (script no-module)
         window.handlePaypalSuccess = async function(subscriptionID) {
-            const user = auth.currentUser;
-            if (user) {
-                try {
-                    const docRef = getDocRef(user.uid);
-                    await setDoc(docRef, {
-                        paypalSubscriptionId: subscriptionID,
-                        paypalFecha: new Date().toISOString(),
-                        rol: planActual  // ← A1 fix: asigna el rol correcto (no queda en _pendiente)
-                    }, { merge: true });
-                    localStorage.setItem('rol_usuario', planActual);
-                } catch(e) {
-                    console.error('Error guardando subscription ID:', e);
-                }
-            }
+            // El plan lo activa el webhook. Desde acá no se escribe el rol ni el ID: las reglas
+            // no lo permiten, y pisar el ID impediría dar de baja la suscripción anterior.
+            console.log('Suscripción PayPal aprobada:', subscriptionID);
             document.getElementById('reg-modal').classList.add('hidden');
             mostrarAlerta(
-                '¡Suscripción Activada!',
-                'Tu pago fue confirmado por PayPal. En minutos tendrás acceso completo al club.',
+                '¡Pago recibido!',
+                'PayPal confirmó tu suscripción. En unos minutos se activa tu plan.',
                 '#75B07E'
             );
         };
@@ -621,19 +631,22 @@
         async function manejarRegistro(userCredential, nombre) {
             const { esNuevo, uid, rol } = await guardarPerfil(userCredential.user, nombre);
 
-            // Una cuenta existente sin membresía activa (publico, *_pendiente, *_cancelado)
-            // puede pagar. El rol no se toca acá: lo cambia el webhook al confirmarse el pago.
-            const yaEsSocio = ['socio', 'fundador', 'socio_fundador'].includes((rol || '').toLowerCase());
-            if (!esNuevo && (planActual === 'publico' || yaEsSocio)) {
-                mostrarAlerta('¡Ya sos miembro!', 'Ya tenés una cuenta activa. Te redirigimos al club.', '#75B07E');
-                setTimeout(() => window.location.replace('index.html'), 2000);
+            // Se puede pagar un plan más alto que el que está activo. El rol no se toca acá:
+            // lo cambia el webhook, que además da de baja la suscripción anterior.
+            const NIVEL = { socio: 1, fundador: 2, socio_fundador: 2 };
+            const nivelActual = NIVEL[(rol || '').toLowerCase()] || 0; // *_pendiente y *_cancelado: 0
+            if (!esNuevo && (NIVEL[planActual] || 0) <= nivelActual) {
+                mostrarAlerta('¡Ya sos miembro!', planActual === 'publico'
+                    ? 'Ya tenés una cuenta activa. Te redirigimos al club.'
+                    : 'Ese plan ya está incluido en el tuyo. Podés cambiarlo desde «Mi Perfil».', '#75B07E');
+                setTimeout(() => window.location.replace('index.html'), 4000);
                 return;
             }
 
             if (planActual === 'publico') {
                 window.location.replace('index.html');
             } else {
-                showPaymentStep(uid);
+                showPaymentStep(uid, nivelActual ? 'socio' : 'publico');
             }
         }
 
@@ -642,19 +655,29 @@
         let continuando = false;
         window.continuarConSesion = async function() {
             const user = auth.currentUser;
-            const enRegistro = !document.getElementById('reg-modal').classList.contains('hidden')
-                && !document.getElementById('step-register').classList.contains('hidden');
+            const enRegistro = !document.getElementById('reg-modal').classList.contains('hidden') && pasoActual === 'registro';
             if (!user || registrando || continuando || !enRegistro) return;
+            window.sesionComprobada = false; // «Un momento...» mientras se lee el perfil
+            mostrarPaso();
             continuando = true;
             try {
                 await manejarRegistro({ user }, user.displayName);
             } catch (err) {
-                mostrarAlerta('Error', err.message);
+                console.error('Error al leer la cuenta:', err);
+                mostrarAlerta('Error', 'No pudimos leer tu cuenta. Recargá la página e intentá de nuevo.');
             } finally {
                 continuando = false;
+                window.sesionComprobada = true;
+                mostrarPaso();
             }
         };
-        onAuthStateChanged(auth, () => window.continuarConSesion());
+        onAuthStateChanged(auth, async () => {
+            await window.continuarConSesion();
+            if (!continuando) {
+                window.sesionComprobada = true;
+                mostrarPaso();
+            }
+        });
 
         // Registro con email/contraseña
         document.getElementById('reg-form').addEventListener('submit', async (e) => {
