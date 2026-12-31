@@ -2,33 +2,26 @@
 // ÚNICO lugar donde se cambian precios, beneficios y planes de pago.
 // Lo usan index, suscripcion, faqs y curso_azar, y también los webhooks (api/).
 //
-// Para actualizar los precios en pesos: cambiar tipoCambio y los montos de AR,
-// y cambiar el monto de los planes en Mercado Pago. Los dos tienen que coincidir.
+// Para actualizar los precios en pesos: cambiar tipoCambio y poner los montos nuevos
+// en los planes de Mercado Pago. Los dos tienen que coincidir.
 
 (function (raiz) {
     const LUDO = {
-        // Dólar oficial, venta, Banco Nación, 30/12/2026. Pesos = USD × 1,10 × tipo de cambio, redondeado a 100.
-        tipoCambio: 1655,
-        precios: {
-            AR: { // Mercado Pago. Socio USD 10 y Fundador USD 15, más 10%
-                socio:    { mensual: 18200, anual: 182000 },
-                fundador: { mensual: 27300, anual: 273000 }
-            },
-            INT: { // PayPal, en USD
-                socio:    { mensual: 15, anual: 150 },
-                fundador: { mensual: 20, anual: 200 }
-            }
+        // Pesos = USD × (1 + recargo) × tipoCambio, redondeado a 100. Dólar del 31/12/2026.
+        tipoCambio: 1662,
+        recargo: 0.10,
+        mesesPorAnio: 10, // el año completo cuesta 10 meses
+
+        // Precio por mes, en USD
+        mensual: {
+            AR:  { socio: 10, fundador: 15 }, // Mercado Pago, se cobra en pesos con el recargo
+            INT: { socio: 15, fundador: 20 }  // PayPal, se cobra en USD
         },
 
-        // PROVISORIO: descuentoSocio y consultoría están a confirmar
-        datos: {
-            clase: 'USD 10',
-            descuentoSocio: '40%',
-            consultoriaMinutos: '40',
-            consultoriaPublico: 'USD 25',
-            consultoriaSocio: 'USD 20',
-            consultoriaFundador: 'USD 15'
-        },
+        // Cursos y consultoría, en USD. En Argentina se muestra al lado el valor en pesos.
+        // A confirmar: que el recargo se aplique también acá.
+        servicios: { clase: 10, consultoriaPublico: 25, consultoriaSocio: 20, consultoriaFundador: 15 },
+        textos: { descuentoSocio: '40%', consultoriaMinutos: '40' },
 
         // IDs de los planes NUEVOS. Mientras uno esté vacío, la web no deja pagar ese plan.
         // Mercado Pago → Suscripciones → Crear plan: el ID es lo que sigue a preapproval_plan_id=
@@ -57,6 +50,14 @@
         }
     };
 
+    LUDO.enPesos = (usd) => Math.round(usd * (1 + LUDO.recargo) * LUDO.tipoCambio / 100) * 100;
+
+    // Lo que se cobra: pesos en Argentina, USD en el exterior
+    LUDO.monto = function (region, rol, periodo) {
+        const usd = LUDO.mensual[region][rol];
+        return (region === 'AR' ? LUDO.enPesos(usd) : usd) * (periodo === 'anual' ? LUDO.mesesPorAnio : 1);
+    };
+
     // Qué plan es un ID de Mercado Pago o PayPal: { rol, periodo } o null
     LUDO.buscarPlan = function (proveedor, id) {
         if (!id) return null;
@@ -81,9 +82,17 @@
     LUDO.region = guardado('ludo_region_elegida') || guardado('ludo_region') || 'AR';
     LUDO.periodo = guardado('ludo_periodo') === 'anual' ? 'anual' : 'mensual';
 
+    const pesos = (monto) => `$ ${monto.toLocaleString('es-AR')}`;
+
     LUDO.textoPrecio = function (rol) {
-        const monto = LUDO.precios[LUDO.region][rol][LUDO.periodo];
-        return LUDO.region === 'AR' ? `$ ${monto.toLocaleString('es-AR')}` : `USD ${monto}`;
+        const monto = LUDO.monto(LUDO.region, rol, LUDO.periodo);
+        return LUDO.region === 'AR' ? pesos(monto) : `USD ${monto}`;
+    };
+
+    LUDO.textoDato = function (clave) {
+        if (clave in LUDO.textos) return LUDO.textos[clave];
+        const usd = LUDO.servicios[clave];
+        return LUDO.region === 'AR' ? `USD ${usd} (${pesos(LUDO.enPesos(usd))})` : `USD ${usd}`;
     };
 
     LUDO.elegir = function (cambio) {
@@ -97,9 +106,9 @@
         document.querySelectorAll('[data-precio]').forEach((el) => { el.textContent = LUDO.textoPrecio(el.dataset.precio); });
         document.querySelectorAll('[data-periodo]').forEach((el) => { el.textContent = LUDO.periodo === 'anual' ? '/ año' : '/ mes'; });
         document.querySelectorAll('[data-nota-periodo]').forEach((el) => {
-            el.textContent = LUDO.periodo === 'anual' ? 'Pagás 10 meses en vez de 12' : 'Cancelá cuando quieras';
+            el.textContent = LUDO.periodo === 'anual' ? `Pagás ${LUDO.mesesPorAnio} meses en vez de 12` : 'Cancelá cuando quieras';
         });
-        document.querySelectorAll('[data-dato]').forEach((el) => { el.textContent = LUDO.datos[el.dataset.dato]; });
+        document.querySelectorAll('[data-dato]').forEach((el) => { el.textContent = LUDO.textoDato(el.dataset.dato); });
         document.querySelectorAll('[data-elegir]').forEach((b) => {
             const [campo, valor] = b.dataset.elegir.split(':');
             const activo = LUDO[campo] === valor;
