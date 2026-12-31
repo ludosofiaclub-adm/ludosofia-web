@@ -35,7 +35,7 @@ service cloud.firestore {
 
     // Datos de la suscripción: solo los escribe el servidor (webhooks y api/membresia.js).
     function camposDeSuscripcion() {
-      return ['mpSubscriptionId', 'paypalSubscriptionId', 'suscripcionProveedor',
+      return ['mpSubscriptionId', 'paypalSubscriptionId', 'suscripcionProveedor', 'suscripcionPeriodo',
               'suscripcionCreada', 'suscripcionesACancelar',
               'bajaProgramada', 'accesoHasta', 'planSiguiente'];
     }

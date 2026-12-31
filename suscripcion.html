@@ -98,6 +98,12 @@
 
     <!-- PLANES DE PRECIOS -->
     <main class="max-w-7xl mx-auto px-6 py-20 relative">
+            <!-- Precios y beneficios: se cambian en precios.js -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <div class="inline-flex border-[3px] border-xul_ink shadow-[4px_4px_0px_#2A2A2A]" role="group" aria-label="Forma de pago"><button type="button" data-elegir="periodo:mensual" class="px-5 py-2 font-black text-xs md:text-sm uppercase tracking-widest transition-colors">Por mes</button><button type="button" data-elegir="periodo:anual" class="px-5 py-2 font-black text-xs md:text-sm uppercase tracking-widest transition-colors">Por año</button></div>
+                <div class="inline-flex border-[3px] border-xul_ink shadow-[4px_4px_0px_#2A2A2A]" role="group" aria-label="Desde dónde pagás"><button type="button" data-elegir="region:AR" class="px-5 py-2 font-black text-xs md:text-sm uppercase tracking-widest transition-colors">Argentina</button><button type="button" data-elegir="region:INT" class="px-5 py-2 font-black text-xs md:text-sm uppercase tracking-widest transition-colors">Exterior</button></div>
+            </div>
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
 
             <!-- PLAN PÚBLICO (GRATIS) -->
@@ -111,7 +117,9 @@
                 <ul class="space-y-4 mb-8 font-sans text-sm font-medium text-gray-700">
                     <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-xul_blue"></i> Leer el Manifiesto</li>
                     <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-xul_blue"></i> Acceso a introducciones de juegos</li>
-                    <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-xul_blue"></i> Newsletter quincenal</li>
+                    <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-xul_blue"></i> Newsletter semanal</li>
+                    <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 flex-shrink-0 text-xul_blue"></i> <span>Cursos: <span data-dato="clase">USD 10</span> la clase</span></li>
+                    <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 flex-shrink-0 text-xul_blue"></i> <span>Consultoría de <span data-dato="consultoriaMinutos">40</span> minutos: <span data-dato="consultoriaPublico">USD 25</span></span></li>
                     <li class="flex items-center gap-3 opacity-50"><i data-lucide="x" class="w-5 h-5"></i> Descarga de PDF's</li>
                     <li class="flex items-center gap-3 opacity-50"><i data-lucide="x" class="w-5 h-5"></i> Acceso a foros</li>
                 </ul>
@@ -130,13 +138,15 @@
                 </div>
                 <h3 class="font-sans font-black text-2xl uppercase tracking-widest text-white mb-2">Socio Activo</h3>
                 <p class="font-serif text-gray-400 mb-6 italic">"Atrévete a saber"</p>
-                <div class="text-5xl font-black text-white mb-2 xul-title">$5<span class="text-2xl text-gray-400">/mes</span></div>
-                <p class="text-xs text-xul_orange uppercase font-bold tracking-widest mb-8">Cancela cuando quieras</p>
+                <div class="text-4xl font-black text-white mb-2 xul-title"><span data-precio="socio">$ 18.200</span> <span class="text-xl text-gray-400" data-periodo>/ mes</span></div>
+                <p class="text-xs text-xul_orange uppercase font-bold tracking-widest mb-8" data-nota-periodo>Cancelá cuando quieras</p>
                 <ul class="space-y-4 mb-8 font-sans text-sm font-medium text-gray-300">
                     <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-xul_orange"></i> Todo lo del plan Público</li>
                     <li class="flex items-center gap-3 text-white"><i data-lucide="check" class="w-5 h-5 text-xul_orange"></i> Acceso total a manuales completos</li>
                     <li class="flex items-center gap-3 text-white"><i data-lucide="check" class="w-5 h-5 text-xul_orange"></i> Descarga ilimitada de PDFs listos para imprimir</li>
                     <li class="flex items-center gap-3 text-white"><i data-lucide="check" class="w-5 h-5 text-xul_orange"></i> Pase libre a los foros de debate</li>
+                    <li class="flex items-center gap-3 text-white"><i data-lucide="check" class="w-5 h-5 flex-shrink-0 text-xul_orange"></i> <span><span data-dato="descuentoSocio">40%</span> de descuento en cursos</span></li>
+                    <li class="flex items-center gap-3 text-white"><i data-lucide="check" class="w-5 h-5 flex-shrink-0 text-xul_orange"></i> <span>Consultoría de <span data-dato="consultoriaMinutos">40</span> minutos: <span data-dato="consultoriaSocio">USD 20</span></span></li>
                     <li class="flex items-center gap-3 opacity-50"><i data-lucide="x" class="w-5 h-5"></i> Insignia Exclusiva</li>
                 </ul>
                 <button onclick="openModal('socio')" class="block w-full text-center bg-xul_orange border-[3px] border-xul_ink text-white font-black uppercase tracking-widest py-4 hover:bg-white hover:text-xul_ink transition-colors shadow-[4px_4px_0px_#FDF8ED] cursor-pointer">
@@ -151,11 +161,13 @@
                 </div>
                 <h3 class="font-sans font-black text-2xl uppercase tracking-widest text-xul_ink mb-2">Fundador</h3>
                 <p class="font-serif text-gray-500 mb-6 italic">"Amor al destino (Amor Fati)"</p>
-                <div class="text-5xl font-black text-xul_ink mb-2 xul-title">$50<span class="text-2xl text-gray-500">/año</span></div>
-                <p class="text-xs text-gray-500 uppercase font-bold tracking-widest mb-8">Pago Anual (-15%)</p>
+                <div class="text-4xl font-black text-xul_ink mb-2 xul-title"><span data-precio="fundador">$ 27.300</span> <span class="text-xl text-gray-500" data-periodo>/ mes</span></div>
+                <p class="text-xs text-gray-500 uppercase font-bold tracking-widest mb-8" data-nota-periodo>Cancelá cuando quieras</p>
                 <ul class="space-y-4 mb-8 font-sans text-sm font-medium text-gray-700">
                     <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-xul_yellow"></i> Todo lo del plan Socio</li>
-                    <li class="flex items-center gap-3 font-bold"><i data-lucide="check" class="w-5 h-5 text-xul_yellow"></i> Insignia dorada permanente</li>
+                    <li class="flex items-center gap-3 font-bold"><i data-lucide="check" class="w-5 h-5 flex-shrink-0 text-xul_yellow"></i> <span>Cursos incluidos, con prioridad de inscripción</span></li>
+                    <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 flex-shrink-0 text-xul_yellow"></i> <span>Consultoría de <span data-dato="consultoriaMinutos">40</span> minutos: <span data-dato="consultoriaFundador">USD 15</span></span></li>
+                    <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-xul_yellow"></i> Insignia dorada permanente</li>
                     <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-xul_yellow"></i> Vota por los próximos juegos a hackear</li>
                     <li class="flex items-center gap-3"><i data-lucide="check" class="w-5 h-5 text-xul_yellow"></i> Mención especial en el Manifiesto</li>
                 </ul>
@@ -281,7 +293,13 @@
                     <div id="paypal-btn-container"></div>
                 </div>
 
-                <!-- Toggle para ver método alternativo (discreto) -->
+                <p id="payment-no-plan" class="hidden bg-white border-[3px] border-xul_terra p-3 mb-3 text-sm font-medium text-xul_ink">
+                    Este plan todavía no se puede pagar desde la web. <a href="consultor.html#contacto" class="font-bold underline text-xul_terra">Escribinos</a> y te avisamos.
+                </p>
+
+                <button id="btn-toggle-periodo" type="button" class="text-xs text-xul_ink font-bold hover:text-xul_terra transition-colors block w-full mt-3 mb-3 underline underline-offset-2"></button>
+
+                <!-- Cambiar de región -->
                 <button id="btn-toggle-alt" type="button" class="text-[11px] text-gray-400 font-bold uppercase tracking-widest hover:text-xul_terra transition-colors focus:outline-none block w-full mb-3 underline underline-offset-2">
                 </button>
 
@@ -304,51 +322,11 @@
         </div>
     </div>
 
+    <script src="precios.js"></script>
     <script>
         lucide.createIcons();
 
-        // ════════════════════════════════════════════════════
-        // CONFIGURACIÓN DE PAGOS
-        // ─ MercadoPago: mercadopago.com.ar → Suscripciones → Crear plan → copiar link
-        // ─ PayPal: paypal.com → Pay & Get Paid → Payment Buttons → Subscription
-        // Ambos links aceptan ?external_reference=UID para que el webhook identifique al usuario
-        // ════════════════════════════════════════════════════
-        const MP_LINKS = {
-            socio:    'https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=de1ab5218f6346b492ce47cc6be53385',
-            fundador: 'https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=a83d97070a10460391a08efd923cd0bd'
-        };
-
-        // Plan IDs de PayPal Subscriptions
-        const PAYPAL_PLAN_IDS = {
-            socio:    'P-25F417313S297331VNIKEUVI',
-            fundador: 'P-96X51494K0392870MNIKEVUI'
-        };
-
-        // ─── DETECCIÓN DE REGIÓN POR IP ───────────────────
-        // Usa ipapi.co (1000 req/día gratis). Resultado cacheado 24h en localStorage.
-        let regionDetectada = null; // 'AR' | 'INT' | null
-
-        async function detectarRegion() {
-            const cached = localStorage.getItem('ludo_region');
-            const ts = Number(localStorage.getItem('ludo_region_ts') || 0);
-            if (cached && Date.now() - ts < 86400000) {
-                regionDetectada = cached;
-                return;
-            }
-            try {
-                const r = await fetch('https://ipapi.co/json/');
-                const d = await r.json();
-                regionDetectada = d.country_code === 'AR' ? 'AR' : 'INT';
-            } catch {
-                regionDetectada = null;
-            }
-            if (regionDetectada) {
-                localStorage.setItem('ludo_region', regionDetectada);
-                localStorage.setItem('ludo_region_ts', Date.now().toString());
-            }
-        }
-
-        detectarRegion(); // precarga en background al abrir la página
+        // Precios, región, período e IDs de planes: precios.js (window.LUDO)
 
         // Auto-abrir modal si viene con ?plan= desde index.html
         const urlPlan = new URLSearchParams(window.location.search).get('plan');
@@ -369,8 +347,7 @@
                 btnText: 'Crear Cuenta → Ir al Pago',
                 btnClass: 'bg-xul_orange text-white border-[3px] border-xul_ink py-3 font-black text-base uppercase tracking-widest shadow-[6px_6px_0px_#2A2A2A] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_#2A2A2A] transition-all w-full',
                 badgeColor: 'bg-xul_orange',
-                precio: '$5 USD / mes',
-                descripcion: 'Acceso total a manuales completos, descarga ilimitada de PDFs y pase libre a los foros de debate.'
+                descripcion: `Manuales completos, PDFs para imprimir, foros y ${LUDO.datos.descuentoSocio} de descuento en cursos.`
             },
             fundador: {
                 titulo: 'Socio Fundador',
@@ -378,8 +355,7 @@
                 btnText: 'Crear Cuenta → Ir al Pago',
                 btnClass: 'bg-xul_yellow text-xul_ink border-[3px] border-xul_ink py-3 font-black text-base uppercase tracking-widest shadow-[6px_6px_0px_#2A2A2A] hover:translate-y-[-2px] hover:shadow-[8px_8px_0px_#2A2A2A] transition-all w-full',
                 badgeColor: 'bg-xul_yellow',
-                precio: '$50 USD / año',
-                descripcion: 'Todo lo del plan Socio + insignia dorada permanente, voto en futuros juegos y mención en el Manifiesto.'
+                descripcion: 'Todo lo de Socio, más los cursos incluidos con prioridad de inscripción, voto en futuros juegos y mención en el Manifiesto.'
             }
         };
 
@@ -424,10 +400,8 @@
             if (window.continuarConSesion) window.continuarConSesion();
         }
 
-        function buildMpLink(base, uid) {
-            if (!base || base === '#') return '#';
-            const sep = base.includes('?') ? '&' : '?';
-            return `${base}${sep}external_reference=${uid}`;
+        function buildMpLink(planId, uid) {
+            return `https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=${planId}&external_reference=${uid}`;
         }
 
         function renderPaypalButton(planId) {
@@ -475,7 +449,7 @@
             document.getElementById('payment-summary').innerHTML = `
                 <p class="font-black text-xs uppercase tracking-widest text-gray-400 mb-1">Tu plan elegido</p>
                 <p class="font-black text-xl text-xul_ink uppercase tracking-tight">${info.titulo}</p>
-                <p class="xul-title text-3xl font-black text-xul_ink my-1">${info.precio}</p>
+                <p class="xul-title text-3xl font-black text-xul_ink my-1">${LUDO.textoPrecio(planActual)} <span class="text-lg text-gray-500">${LUDO.periodo === 'anual' ? '/ año' : '/ mes'}</span></p>
                 <p class="font-sans text-sm text-gray-600 mt-2">${info.descripcion}</p>
             `;
 
@@ -483,49 +457,31 @@
             const paypalWrap = document.getElementById('paypal-btn-wrap');
             const toggleBtn  = document.getElementById('btn-toggle-alt');
 
-            // Setear link de MercadoPago con UID
-            mpBtn.href = buildMpLink(MP_LINKS[planActual], uid);
+            // Argentina paga en pesos por Mercado Pago; el exterior, en USD por PayPal.
+            // Nunca se muestran los dos juntos: tienen precios distintos.
+            const enArgentina = LUDO.region === 'AR';
+            const planId = LUDO.planes[enArgentina ? 'mp' : 'paypal'][planActual][LUDO.periodo];
+            document.getElementById('payment-no-plan').classList.toggle('hidden', !!planId);
+            mpBtn.classList.toggle('hidden', !planId || !enArgentina);
+            paypalWrap.classList.toggle('hidden', !planId || enArgentina);
+            if (planId && enArgentina) mpBtn.href = buildMpLink(planId, uid);
+            if (planId && !enArgentina) renderPaypalButton(planId);
 
-            // Reset visibilidad
-            mpBtn.classList.add('hidden');
-            paypalWrap.classList.add('hidden');
-            toggleBtn.textContent = '';
-            toggleBtn.onclick = null;
-
-            if (regionDetectada === 'AR') {
-                // ── Argentina: MercadoPago primario, PayPal oculto como alternativo ──
-                mpBtn.classList.remove('hidden');
-                toggleBtn.textContent = '¿Estás en el exterior? Preferís pagar con PayPal';
-                let ppMounted = false;
-                toggleBtn.onclick = () => {
-                    if (!ppMounted) { renderPaypalButton(PAYPAL_PLAN_IDS[planActual]); ppMounted = true; }
-                    paypalWrap.classList.toggle('hidden');
-                    toggleBtn.textContent = paypalWrap.classList.contains('hidden')
-                        ? '¿Estás en el exterior? Preferís pagar con PayPal'
-                        : 'Ocultar opción PayPal';
-                };
-
-            } else if (regionDetectada === 'INT') {
-                // ── Internacional: PayPal primario, MercadoPago oculto como alternativo ──
-                paypalWrap.classList.remove('hidden');
-                renderPaypalButton(PAYPAL_PLAN_IDS[planActual]);
-                toggleBtn.textContent = '¿Estás en Argentina? Preferís pagar con MercadoPago';
-                toggleBtn.onclick = () => {
-                    mpBtn.classList.toggle('hidden');
-                    toggleBtn.textContent = mpBtn.classList.contains('hidden')
-                        ? '¿Estás en Argentina? Preferís pagar con MercadoPago'
-                        : 'Ocultar opción MercadoPago';
-                };
-
-            } else {
-                // ── Sin detección: mostrar los dos directamente ──
-                mpBtn.classList.remove('hidden');
-                paypalWrap.classList.remove('hidden');
-                renderPaypalButton(PAYPAL_PLAN_IDS[planActual]);
-            }
+            const redibujar = () => showPaymentStep(uid, planPrevio);
+            toggleBtn.textContent = enArgentina ? '¿Pagás desde el exterior? Ver precio en dólares' : '¿Pagás desde Argentina? Ver precio en pesos';
+            toggleBtn.onclick = () => { LUDO.elegir({ region: enArgentina ? 'INT' : 'AR' }); };
+            const btnPeriodo = document.getElementById('btn-toggle-periodo');
+            btnPeriodo.textContent = LUDO.periodo === 'anual' ? 'Pagar por mes' : 'Pagar el año completo: 10 meses en vez de 12';
+            btnPeriodo.onclick = () => { LUDO.elegir({ periodo: LUDO.periodo === 'anual' ? 'mensual' : 'anual' }); };
+            window._redibujarPago = redibujar;
 
             lucide.createIcons();
         }
+
+        // Si cambia el precio mientras se ve el pago (región detectada o elegida), se actualiza
+        document.addEventListener('ludo:precios', () => {
+            if (pasoActual === 'pago' && window._redibujarPago) window._redibujarPago();
+        });
 
         document.getElementById('modal-close').addEventListener('click', () => {
             document.getElementById('reg-modal').classList.add('hidden');
@@ -614,7 +570,7 @@
 
             if (snap.exists()) {
                 localStorage.setItem('rol_usuario', snap.data().rol || 'publico');
-                return { esNuevo: false, uid: user.uid, rol: snap.data().rol || 'publico' };
+                return { esNuevo: false, uid: user.uid, rol: snap.data().rol || 'publico', periodo: snap.data().suscripcionPeriodo };
             }
 
             const rol = planActual === 'publico' ? 'publico' : `${planActual}_pendiente`;
@@ -629,7 +585,7 @@
         }
 
         async function manejarRegistro(userCredential, nombre) {
-            const { esNuevo, uid, rol } = await guardarPerfil(userCredential.user, nombre);
+            const { esNuevo, uid, rol, periodo } = await guardarPerfil(userCredential.user, nombre);
 
             // Se puede pagar un plan más alto que el que está activo. El rol no se toca acá:
             // lo cambia el webhook, que además da de baja la suscripción anterior.
@@ -640,6 +596,13 @@
                     ? 'Ya tenés una cuenta activa. Te redirigimos al club.'
                     : 'Ese plan ya está incluido en el tuyo. Podés cambiarlo desde «Mi Perfil».', '#75B07E');
                 setTimeout(() => window.location.replace('index.html'), 4000);
+                return;
+            }
+
+            // Pasar de Socio anual a Fundador haría perder los meses ya pagados: se resuelve a mano
+            if (nivelActual && periodo === 'anual') {
+                mostrarAlerta('Tu plan es anual', 'Escribinos desde la página de contacto y descontamos los meses de Socio que ya pagaste.', '#EBB134');
+                document.getElementById('reg-modal').classList.add('hidden');
                 return;
             }
 

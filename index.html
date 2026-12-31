@@ -308,6 +308,12 @@
                 </p>
             </div>
 
+            <!-- Precios y beneficios: se cambian en precios.js -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <div class="inline-flex border-[3px] border-xul_ink shadow-[4px_4px_0px_#2A2A2A]" role="group" aria-label="Forma de pago"><button type="button" data-elegir="periodo:mensual" class="px-5 py-2 font-black text-xs md:text-sm uppercase tracking-widest transition-colors">Por mes</button><button type="button" data-elegir="periodo:anual" class="px-5 py-2 font-black text-xs md:text-sm uppercase tracking-widest transition-colors">Por año</button></div>
+                <div class="inline-flex border-[3px] border-xul_ink shadow-[4px_4px_0px_#2A2A2A]" role="group" aria-label="Desde dónde pagás"><button type="button" data-elegir="region:AR" class="px-5 py-2 font-black text-xs md:text-sm uppercase tracking-widest transition-colors">Argentina</button><button type="button" data-elegir="region:INT" class="px-5 py-2 font-black text-xs md:text-sm uppercase tracking-widest transition-colors">Exterior</button></div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
                 <!-- MEMBRESÍA 1: PÚBLICO -->
                 <div class="bg-white border-[3px] border-xul_ink p-8 flex flex-col shadow-[8px_8px_0px_#2A2A2A] hover:-translate-y-2 transition-transform">
@@ -324,6 +330,14 @@
                             <i data-lucide="check-square" class="w-5 h-5 text-xul_blue mt-0.5 flex-shrink-0"></i>
                             <span>Newsletter semanal.</span>
                         </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-square" class="w-5 h-5 text-xul_blue mt-0.5 flex-shrink-0"></i>
+                            <span>Cursos: <span data-dato="clase">USD 10</span> la clase.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-square" class="w-5 h-5 text-xul_blue mt-0.5 flex-shrink-0"></i>
+                            <span>Consultoría de <span data-dato="consultoriaMinutos">40</span> minutos: <span data-dato="consultoriaPublico">USD 25</span>.</span>
+                        </li>
                     </ul>
                     <a href="suscripcion.html?plan=publico" class="w-full block text-center bg-white border-[3px] border-xul_ink text-xul_ink font-black text-lg py-3 uppercase tracking-widest hover:bg-xul_blue hover:text-white transition-colors mt-auto">
                         Crear cuenta
@@ -339,7 +353,8 @@
                         </div>
                         <i data-lucide="award" class="w-10 h-10 text-xul_orange"></i>
                     </div>
-                    <p class="font-sans font-black text-2xl text-xul_ink mb-6">USD 5 <span class="text-sm font-bold text-gray-500">/ mes</span></p>
+                    <p class="font-sans font-black text-2xl text-xul_ink mb-1"><span data-precio="socio">$ 18.200</span> <span class="text-sm font-bold text-gray-500" data-periodo>/ mes</span></p>
+                    <p class="font-sans font-bold text-xs text-gray-600 mb-6" data-nota-periodo>Cancelá cuando quieras</p>
                     <ul class="font-sans text-xul_ink space-y-4 mb-8 flex-grow text-sm">
                         <li class="flex items-start gap-3">
                             <i data-lucide="check-square" class="w-5 h-5 text-xul_orange mt-0.5 flex-shrink-0"></i>
@@ -351,11 +366,15 @@
                         </li>
                         <li class="flex items-start gap-3">
                             <i data-lucide="check-square" class="w-5 h-5 text-xul_orange mt-0.5 flex-shrink-0"></i>
-                            <span>Descuentos 40% en cursos.</span>
+                            <span><span data-dato="descuentoSocio">40%</span> de descuento en cursos.</span>
                         </li>
                         <li class="flex items-start gap-3">
                             <i data-lucide="check-square" class="w-5 h-5 text-xul_orange mt-0.5 flex-shrink-0"></i>
                             <span>Participación en atelier de juegos.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="check-square" class="w-5 h-5 text-xul_orange mt-0.5 flex-shrink-0"></i>
+                            <span>Consultoría de <span data-dato="consultoriaMinutos">40</span> minutos: <span data-dato="consultoriaSocio">USD 20</span>.</span>
                         </li>
                     </ul>
                     <a href="suscripcion.html?plan=socio" class="w-full block text-center bg-xul_orange border-[3px] border-xul_ink text-white font-black text-lg py-3 uppercase tracking-widest hover:bg-white hover:text-xul_ink transition-colors mt-auto">
@@ -375,7 +394,8 @@
                         </div>
                         <i data-lucide="crown" class="w-10 h-10 text-xul_yellow"></i>
                     </div>
-                    <p class="font-sans font-black text-2xl text-xul_yellow mb-6">USD 50 <span class="text-sm font-bold text-gray-400">/ año</span></p>
+                    <p class="font-sans font-black text-2xl text-xul_yellow mb-1"><span data-precio="fundador">$ 27.300</span> <span class="text-sm font-bold text-gray-400" data-periodo>/ mes</span></p>
+                    <p class="font-sans font-bold text-xs text-gray-400 mb-6" data-nota-periodo>Cancelá cuando quieras</p>
                     <ul class="font-sans text-[#FDF8ED] space-y-4 mb-8 flex-grow text-sm">
                         <li class="flex items-start gap-3">
                             <i data-lucide="star" class="w-5 h-5 text-xul_yellow mt-0.5 flex-shrink-0"></i>
@@ -391,7 +411,7 @@
                         </li>
                         <li class="flex items-start gap-3">
                             <i data-lucide="star" class="w-5 h-5 text-xul_yellow mt-0.5 flex-shrink-0"></i>
-                            <span>Cursos gratuitos.</span>
+                            <span>Cursos incluidos, con prioridad de inscripción.</span>
                         </li>
                         <li class="flex items-start gap-3">
                             <i data-lucide="star" class="w-5 h-5 text-xul_yellow mt-0.5 flex-shrink-0"></i>
@@ -399,7 +419,7 @@
                         </li>
                         <li class="flex items-start gap-3">
                             <i data-lucide="star" class="w-5 h-5 text-xul_yellow mt-0.5 flex-shrink-0"></i>
-                            <span>Consultoría mensual incluida.</span>
+                            <span>Consultoría de <span data-dato="consultoriaMinutos">40</span> minutos: <span data-dato="consultoriaFundador">USD 15</span>.</span>
                         </li>
                     </ul>
                     <a href="suscripcion.html?plan=fundador" class="w-full block text-center bg-xul_yellow border-[3px] border-xul_ink text-xul_ink font-black text-lg py-3 uppercase tracking-widest hover:bg-white transition-colors mt-auto">
@@ -680,5 +700,6 @@
 
     </script>
     <script type="module" src="perfil.js"></script>
+    <script src="precios.js"></script>
 </body>
 </html>

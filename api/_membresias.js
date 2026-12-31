@@ -6,6 +6,7 @@
 //   rol                  — publico | socio | fundador | *_pendiente | *_cancelado
 //   mpSubscriptionId / paypalSubscriptionId — última suscripción de cada proveedor
 //   suscripcionProveedor — "mp" | "paypal": cuál de las dos está vigente
+//   suscripcionPeriodo   — "mensual" | "anual"
 //   suscripcionCreada    — fecha de alta de la vigente (la más nueva gana)
 //   suscripcionesACancelar — [{proveedor, id}] reemplazadas, falta confirmar su baja
 //   bajaProgramada, accesoHasta, planSiguiente — baja pedida; se conserva el
@@ -15,16 +16,8 @@ const { initializeApp, getApps, cert } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
 
-const PLANES = {
-  mp: {
-    "de1ab5218f6346b492ce47cc6be53385": "socio",
-    "a83d97070a10460391a08efd923cd0bd": "fundador",
-  },
-  paypal: {
-    "P-25F417313S297331VNIKEUVI": "socio",
-    "P-96X51494K0392870MNIKEVUI": "fundador",
-  },
-};
+const { buscarPlan } = require("../precios.js");
+
 const CAMPO_ID = { mp: "mpSubscriptionId", paypal: "paypalSubscriptionId" };
 
 function iniciar() {
@@ -79,7 +72,7 @@ async function leerSuscripcion(proveedor, id) {
     });
     return {
       uid: s.external_reference,
-      rol: PLANES.mp[s.preapproval_plan_id],
+      ...buscarPlan("mp", s.preapproval_plan_id),
       creada: s.date_created,
       proximoCobro: s.next_payment_date,
       ultimoCobro: s.summarized?.last_charged_date,
@@ -94,7 +87,7 @@ async function leerSuscripcion(proveedor, id) {
   });
   return {
     uid: s.custom_id,
-    rol: PLANES.paypal[s.plan_id],
+    ...buscarPlan("paypal", s.plan_id),
     creada: s.create_time,
     proximoCobro: s.billing_info?.next_billing_time,
     ultimoCobro: s.billing_info?.last_payment?.time,
@@ -144,7 +137,7 @@ function finDelPeriodo(s, ahora = new Date()) {
   let fin = s.proximoCobro ? new Date(s.proximoCobro) : null;
   if ((!fin || isNaN(fin) || fin <= ahora) && s.ultimoCobro) {
     fin = new Date(s.ultimoCobro);
-    if (s.rol === "fundador") fin.setFullYear(fin.getFullYear() + 1);
+    if (s.periodo === "anual") fin.setFullYear(fin.getFullYear() + 1);
     else fin.setMonth(fin.getMonth() + 1);
   }
   return fin && !isNaN(fin) && fin > ahora ? fin.toISOString() : null;
@@ -199,6 +192,7 @@ async function aplicarSuscripcion(proveedor, id) {
         [CAMPO_ID[proveedor]]: id,
         [CAMPO_ID[otroProveedor]]: null,
         suscripcionProveedor: proveedor,
+        suscripcionPeriodo: s.periodo,
         suscripcionCreada: s.creada || new Date().toISOString(),
         suscripcionesACancelar: cola,
         bajaProgramada: false,

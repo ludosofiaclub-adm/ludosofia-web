@@ -93,6 +93,12 @@ function mostrar(user, datos) {
     const rol = (datos.rol || 'publico').toLowerCase();
     const plan = rol === 'socio_fundador' ? 'fundador' : (rol === 'socio' || rol === 'fundador' ? rol : 'publico');
     const items = [crear('p', 'font-bold text-xs uppercase tracking-widest text-gray-500 mb-3', 'Cambiar de plan')];
+    const subirAFundador = () => {
+        if (datos.suscripcionPeriodo !== 'anual') return enlacePlan('fundador', 'Subir a Fundador');
+        const a = enlacePlan('fundador', 'Escribinos para subir a Fundador');
+        a.href = 'consultor.html#contacto';
+        return a;
+    };
     const nota = (t) => items.push(crear('p', 'font-sans text-sm text-gray-700 mb-3 text-left', t));
 
     if (rol.endsWith('_pendiente')) nota('Tu pago todavía no figura como confirmado. Si ya pagaste, esperá unos minutos antes de volver a intentarlo.');
@@ -101,11 +107,11 @@ function mostrar(user, datos) {
         nota(datos.planSiguiente === 'socio'
             ? `Tu plan ${NOMBRES[plan]} sigue activo hasta el ${fecha(datos.accesoHasta)} y no se renueva. Desde esa fecha podés activar Socio.`
             : `Tu plan ${NOMBRES[plan]} sigue activo hasta el ${fecha(datos.accesoHasta)} y no se renueva. Después tu cuenta pasa a Público.`);
-        if (plan === 'socio') items.push(enlacePlan('fundador', 'Subir a Fundador'));
+        if (plan === 'socio') items.push(subirAFundador());
     } else if (plan === 'publico') {
         items.push(enlacePlan('socio', 'Subir a Socio'), enlacePlan('fundador', 'Subir a Fundador'));
     } else if (plan === 'socio') {
-        items.push(enlacePlan('fundador', 'Subir a Fundador'), botonBaja(user, datos, plan, 'publico', 'Bajar a Público'));
+        items.push(subirAFundador(), botonBaja(user, datos, plan, 'publico', 'Bajar a Público'));
     } else {
         items.push(botonBaja(user, datos, plan, 'socio', 'Bajar a Socio'), botonBaja(user, datos, plan, 'publico', 'Bajar a Público'));
     }
